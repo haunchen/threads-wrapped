@@ -227,10 +227,20 @@ test('儲存：存的是 JSON null 時回傳 null', () => {
   assert.equal(loadWrapped(storage), null);
 });
 
+test('儲存：存的是 JSON null 時清掉該 key', () => {
+  const storage = makeStorage({ [STORAGE_KEY]: 'null' });
+
+  loadWrapped(storage);
+
+  assert.equal(storage.getItem(STORAGE_KEY), null);
+});
+
 test('儲存：clearWrapped 之後讀不到資料', () => {
-  const storage = makeStorage({ [STORAGE_KEY]: '{"years":[2026]}' });
+  const storage = makeStorage();
+  const wrapped = { years: [2026], defaultYear: 2026, selectedYear: 2026, byYear: { 2026: { year: 2026 } } };
+  saveWrapped(storage, wrapped);
 
   clearWrapped(storage);
 
-  assert.equal(loadWrapped(storage), null);
+  assert.equal(storage.getItem(STORAGE_KEY), null);
 });

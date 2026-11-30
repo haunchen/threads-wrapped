@@ -180,5 +180,5 @@ test('postYear：取貼文本地日期的年份', () => {
 });
 
 test('postYear：日期無法解析時為 NaN', () => {
-  assert.equal(Number.isNaN(postYear(makePost('2025-12-31', { date: 'NaN-NaN-NaN' }))), true);
+  assert.equal(postYear(makePost('2025-12-31', { date: 'NaN-NaN-NaN' })), NaN);
 });

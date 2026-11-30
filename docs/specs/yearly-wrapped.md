@@ -1,6 +1,6 @@
 ---
 domain: yearly-wrapped
-status: draft
+status: active
 created: 2026-11-30
 last_modified: 2026-11-30
 ---

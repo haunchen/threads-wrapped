@@ -3,6 +3,8 @@
  * 將分析結果渲染到頁面並添加動畫效果
  */
 
+import { heatmapLayout } from './yearly.js';
+
 export class Renderer {
   constructor(stats) {
     this.stats = stats;
@@ -14,6 +16,7 @@ export class Renderer {
   async render() {
     // 填入基本數據
     this.renderUsername();
+    this.renderYear();
     this.renderTopStats();
     this.renderWeeklyChart();
     this.renderHeatmap();
@@ -36,6 +39,33 @@ export class Renderer {
     if (el && this.stats.username) {
       el.textContent = `@${this.stats.username}`;
     }
+  }
+
+  /**
+   * 渲染年份
+   */
+  renderYear() {
+    const el = document.getElementById('year-text');
+    if (el) {
+      el.textContent = String(this.stats.year);
+    }
+  }
+
+  /**
+   * 換成另一份年度統計並重新渲染（年份切換用）
+   */
+  update(stats) {
+    this.stats = stats;
+    this.renderUsername();
+    this.renderYear();
+    this.renderTopStats();
+    this.renderWeeklyChart();
+    this.renderHeatmap();
+    this.renderLists();
+    this.renderBottomStats();
+    this.animateNumbers();
+    this.animateWeeklyBars();
+    this.animateHeatmap();
   }
 
   /**
@@ -119,10 +149,8 @@ export class Renderer {
       return `${y}-${m}-${d}`;
     };
 
-    const yearStart = new Date(2025, 0, 1);
-    const yearEnd = new Date(2025, 11, 31);
-    const firstSunday = new Date(2024, 11, 29); // 2025-01-01 是週三，所以從 2024-12-29 週日開始
-    const totalWeeks = 53;
+    const { yearStart, yearEnd, firstSunday, weeks: totalWeeks } = heatmapLayout(this.stats.year);
+    heatmap.style.gridTemplateColumns = `repeat(${totalWeeks}, 1fr)`;
 
     let cellIndex = 0;
 
@@ -260,6 +288,20 @@ export class Renderer {
           el.textContent = value;
         }
       }
+    }
+
+    // 原創與回覆拆分（舊格式沒有回覆標示時留空，CSS 會隱藏）
+    const breakdown = document.getElementById('posts-breakdown');
+    if (breakdown) {
+      breakdown.textContent = this.stats.originalPosts === null
+        ? ''
+        : `原創 ${this.stats.originalPosts.toLocaleString()} · 回覆 ${this.stats.replyPosts.toLocaleString()}`;
+    }
+
+    // 今年新粉絲
+    const newFollowers = document.getElementById('new-followers');
+    if (newFollowers) {
+      newFollowers.textContent = `今年新粉絲 +${this.stats.newFollowersThisYear.toLocaleString()}`;
     }
   }
 

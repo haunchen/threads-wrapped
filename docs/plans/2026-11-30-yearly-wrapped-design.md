@@ -14,7 +14,7 @@
 | Threads 資料夾 | `your_instagram_activity/threads/` | 根目錄 `threads/` |
 | archived 的作者欄位 | `作者`（Latin1 亂碼） | `Author` |
 | 貼文是否為回覆 | 無 | `text_app_post.is_reply` |
-| 個人資料檔 | 無 | `threads/personal_information.json`（含 Username、Email、電話） |
+| 個人資料檔 `personal_information.json` | 有，帳號欄位為「用戶名稱」（Latin1 亂碼） | 有，帳號欄位為 `Username`；兩版都含 Email、電話 |
 | 必要四檔的 key 與編碼 | — | 不變，中文仍是 Latin1 亂碼 |
 
 2026 年的 zip 還附了私訊與媒體檔。zip 解壓只取需要的檔，這些不會被讀。
@@ -35,7 +35,7 @@
 
 - 每篇貼文多帶 `isReply`，取自 `text_app_post.is_reply`；欄位不存在時記為 `null`。
 - 使用者名稱依序嘗試：
-  1. `personal_information.json` 的 `Username`，只讀這一欄，不讀 Email、電話
+  1. `personal_information.json` 的帳號欄位（`Username` 或「用戶名稱」），只讀這一欄，不讀 Email、電話
   2. `archived_threads.json` 裡 `Author` 或 `作者` 欄位的 value
   3. 資料夾名稱，`instagram-` 或 `threads-` 前綴都認
 - 都找不到時名稱留空，沿用現有行為：下載圖片時再請使用者輸入。

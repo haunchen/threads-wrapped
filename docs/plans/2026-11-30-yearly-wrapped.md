@@ -131,6 +131,20 @@ test('使用者名稱：優先取 personal_information.json 的 Username', () =>
   assert.equal(result.username, 'from_profile');
 });
 
+test('使用者名稱：2025 格式取個人資料檔的「用戶名稱」', () => {
+  const raw = baseRaw({
+    'personal_information.json': {
+      text_post_app_text_post_app_profile: [
+        { string_map_data: { [mojibake('用戶名稱')]: { value: 'from_zh_profile' } } }
+      ]
+    }
+  });
+
+  const result = new Parser().extractData(raw);
+
+  assert.equal(result.username, 'from_zh_profile');
+});
+
 test('使用者名稱：沒有個人資料檔時取 archived 的 Author', () => {
   const raw = baseRaw({
     'archived_threads.json': {
@@ -243,7 +257,7 @@ Step 3: 寫最小實作讓測試通過
 ```js
 /**
  * parser.js - JSON 資料解析器
- * 處理 Meta 匯出的 Threads 資料（2025 與 2026 兩種結構）
+ * 處理 Meta 匯出的 Threads 資料（新舊兩種結構）
  */
 ```
 
@@ -349,8 +363,14 @@ Step 3: 寫最小實作讓測試通過
    */
   extractUsername(rawData) {
     const profile = rawData['personal_information.json']?.text_post_app_text_post_app_profile?.[0];
-    const profileUsername = profile?.string_map_data?.Username?.value;
-    if (profileUsername) return profileUsername;
+    if (profile?.string_map_data) {
+      for (const [key, data] of Object.entries(profile.string_map_data)) {
+        const decodedKey = fixEncoding(key);
+        if ((decodedKey === 'Username' || decodedKey === '用戶名稱') && data?.value) {
+          return data.value;
+        }
+      }
+    }
 
     const archived = rawData['archived_threads.json']?.text_post_app_text_app_archived_posts?.[0];
     if (archived?.string_map_data) {
@@ -400,7 +420,7 @@ const OPTIONAL_FILES = ['archived_threads.json', 'personal_information.json'];
 改成
 
 ```js
-      // 2025 匯出格式：your_instagram_activity/threads/
+      // 舊匯出格式：your_instagram_activity/threads/
 ```
 
 Step 4: 跑測試確認通過
@@ -432,7 +452,7 @@ Interfaces:
   - `new Analyzer(data, year: number)`，`year` 必填
   - `Analyzer.analyze() → Stats`。`Stats` 保留既有所有欄位，並新增 `year: number`、`originalPosts: number | null`、`replyPosts: number | null`、`newFollowersThisYear: number`
 
-這個 task 完成後，`js/upload.js` 仍以 `new Analyzer(data)` 呼叫（沒帶年份），上傳流程會暫時統計不到貼文，Task 4 會改掉這個呼叫點。
+這個 task 完成後，`js/upload.js` 仍以 `new Analyzer(data)` 呼叫（沒帶年份），上傳流程會暫時統計不到貼文，Task 4 會改掉這個呼叫點。Task 4 到 Task 7 之間，上傳頁已改存 `threadsWrapped`、結果頁要到 Task 8 才改讀新 key，結果頁會暫時顯示「沒有資料」，屬預期中的中間狀態，不要提前修。
 
 Done when: `TZ=Asia/Taipei node --test tests/analyzer.test.mjs` 輸出 `# fail 0`。
 
@@ -1587,6 +1607,10 @@ Step 4: `css/result.css`
   color: #888888;
   margin-top: 4px;
   line-height: 1;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bottom-stat .sub:empty {
@@ -1855,7 +1879,7 @@ Step 3: init
     this.renderYearSwitcher();
 ```
 
-Step 4: 在 `initEventListeners()` 方法之前新增兩個方法
+Step 4: 在 `initEventListeners()` 的 JSDoc 註解（`/**` 開頭、內容為「初始化事件監聽」那段）之前新增兩個方法，不要插進 JSDoc 與方法本體之間
 
 ```js
   /**
@@ -1909,6 +1933,8 @@ Step 5: downloadImage 的帳號名稱寫回所有年份
         // 更新 localStorage
         localStorage.setItem('threadsStats', JSON.stringify(this.stats));
       } else {
+        this.stats.username = 'user';
+      }
 ```
 
 改成
@@ -1926,6 +1952,11 @@ Step 5: downloadImage 的帳號名稱寫回所有年份
         }
         saveWrapped(localStorage, this.wrapped);
       } else {
+        // 取消輸入時所有年份都用 user，切換年份後再下載不會重複詢問
+        for (const year of this.wrapped.years) {
+          this.wrapped.byYear[year].username = 'user';
+        }
+      }
 ```
 
 Step 6: 下載檔名
@@ -2138,7 +2169,7 @@ Interfaces:
 - Consumes: 無
 - Produces: 無
 
-Done when: `grep -rn "2025" --include=*.html --include=*.js --include=*.txt --include=*.css .` 的每一行都同時含 `2026`；`grep -n "year-svg-header" index.html css/upload.css` 沒有輸出。
+Done when: `grep -rn "2025" --include='*.html' --include='*.js' --include='*.txt' --include='*.css' .` 的每一行都同時含 `2026`（`--include` 的值一定要加引號，否則 zsh 會報 `no matches found` 而 grep 根本沒跑）；`grep -n "year-svg-header" index.html css/upload.css` 沒有輸出。
 
 Step 1: `index.html` keywords
 
@@ -2250,7 +2281,7 @@ Threads Wrapped 2026, Threads Wrapped 2025, Threads 統計分析
 
 Step 7: 驗證
 
-Run: `grep -rn "2025" --include=*.html --include=*.js --include=*.txt --include=*.css . | grep -v "2026"; grep -n "year-svg-header" index.html css/upload.css`
+Run: `grep -rn "2025" --include='*.html' --include='*.js' --include='*.txt' --include='*.css' . | grep -v "2026"; grep -n "year-svg-header" index.html css/upload.css`
 Expected: 兩個指令都沒有輸出
 
 Step 8: Commit
@@ -2264,7 +2295,7 @@ git commit -m "chore(seo): 靜態頁不綁年份，關鍵字同時涵蓋 2026 �
 
 ### Task 11: 瀏覽器端到端驗收
 
-Implements: `yearly-wrapped.md` #R1, #R2, #R5, #R7, #R8, #R10, #R11
+Implements: `yearly-wrapped.md` #R1, #R2, #R5, #R7, #R8, #R10
 
 Files: 無
 
@@ -2304,7 +2335,9 @@ Step 3: 2025 舊格式 zip
 
 Step 4: 資料夾上傳（2026 解壓後）
 
-用資料夾選項上傳 2026 zip 解壓後的資料夾，確認結果與 Step 2 第 5 項相同（年份按鈕 2025、2026）。
+用資料夾選項上傳 2026 zip 解壓後的資料夾，確認結果與 Step 2 第 5 項相同（年份按鈕 2025、2026）。解壓後的資料夾已存在於 `/private/tmp/claude-501/-Users-haunchenchen-Projects-threads-wrapped/c709b540-5ffd-4cca-8be5-618158b17d44/scratchpad/export2026`（不存在時解壓到同一位置），不得解壓到 repo 內。
+
+Chrome 的檔案選擇視窗無法用點擊操作；上傳 zip 或資料夾時，用 Chrome 擴充工具的檔案上傳功能（`mcp__claude-in-chrome__file_upload`）對 `index.html` 的 zip／資料夾 `<input type="file">` 送檔。工具不支援資料夾上傳時，這一步改由使用者手動操作，並在報告中註明。
 
 Step 5: 殘留舊版資料
 

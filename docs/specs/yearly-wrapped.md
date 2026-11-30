@@ -17,7 +17,7 @@ last_modified: 2026-11-30
 
 ### R2: 使用者名稱的辨識
 - **Level**: SHOULD
-- **Description**: 依序從個人資料檔的 Username、archived 貼文的作者欄位（英文或中文 key）、資料夾名稱（`instagram-` 或 `threads-` 前綴）取得使用者名稱。個人資料檔只讀 Username，不讀 Email、電話等其他欄位。都取不到時，在下載圖片前請使用者輸入。
+- **Description**: 依序從個人資料檔的帳號欄位（`Username` 或「用戶名稱」）、archived 貼文的作者欄位（英文或中文 key）、資料夾名稱（`instagram-` 或 `threads-` 前綴）取得使用者名稱。個人資料檔只讀 Username，不讀 Email、電話等其他欄位。都取不到時，在下載圖片前請使用者輸入。
 
 ### R3: 依年份分開統計
 - **Level**: MUST

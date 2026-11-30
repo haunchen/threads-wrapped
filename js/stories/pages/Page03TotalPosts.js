@@ -15,6 +15,7 @@ export default class Page03TotalPosts extends StoryPage {
         <span class="big-number" data-target="${this.stats.totalPosts}">0</span>
         <span class="unit">篇</span>
       </div>
+      ${this.stats.originalPosts === null ? '' : `<p class="posts-breakdown">原創 ${this.stats.originalPosts.toLocaleString()} · 回覆 ${this.stats.replyPosts.toLocaleString()}</p>`}
       <div class="post-icons"></div>
     `;
     return el;
@@ -36,6 +37,9 @@ export default class Page03TotalPosts extends StoryPage {
     // 數字跳動計數
     const numEl = el.querySelector('.big-number');
     this.animateNumber(numEl, this.stats.totalPosts, 2000);
+
+    // 原創與回覆拆分（舊格式沒有這一行）
+    el.querySelector('.posts-breakdown')?.classList.add('visible');
 
     // 貼文圖示飛入
     await this.delay(500);

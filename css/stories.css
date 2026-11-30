@@ -395,6 +395,19 @@ body:has(#story-container.active) .site-footer {
   animation: fadeUp 0.6s ease forwards;
 }
 
+.page-total-posts .posts-breakdown,
+.page-followers .new-followers {
+  margin-top: 12px;
+  font-size: 18px;
+  color: #888;
+  opacity: 0;
+}
+
+.page-total-posts .posts-breakdown.visible,
+.page-followers .new-followers.visible {
+  animation: fadeUp 0.6s ease forwards;
+}
+
 .page-total-posts .post-icons {
   display: flex;
   gap: 8px;

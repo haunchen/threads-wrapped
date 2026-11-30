@@ -34,6 +34,17 @@ function timestampToWeekday(timestamp) {
   return new Date(timestamp * 1000).getDay();
 }
 
+// 在 string_map_data 中取第一個「key 解碼後落在 keys 內且 value 有值」的 value，找不到回傳 null
+function findMapValue(stringMapData, keys) {
+  if (!stringMapData) return null;
+  for (const [key, data] of Object.entries(stringMapData)) {
+    if (keys.includes(fixEncoding(key)) && data?.value) {
+      return data.value;
+    }
+  }
+  return null;
+}
+
 export class Parser {
   constructor() {
     this.files = new Map();
@@ -220,7 +231,6 @@ export class Parser {
     }
 
     result.username = this.extractUsername(rawData);
-
     return result;
   }
 
@@ -230,27 +240,15 @@ export class Parser {
    */
   extractUsername(rawData) {
     const profile = rawData['personal_information.json']?.text_post_app_text_post_app_profile?.[0];
-    if (profile?.string_map_data) {
-      for (const [key, data] of Object.entries(profile.string_map_data)) {
-        const decodedKey = fixEncoding(key);
-        if ((decodedKey === 'Username' || decodedKey === '用戶名稱') && data?.value) {
-          return data.value;
-        }
-      }
-    }
+    const fromProfile = findMapValue(profile?.string_map_data, ['Username', '用戶名稱']);
+    if (fromProfile) return fromProfile;
 
     const archived = rawData['archived_threads.json']?.text_post_app_text_app_archived_posts?.[0];
-    if (archived?.string_map_data) {
-      for (const [key, data] of Object.entries(archived.string_map_data)) {
-        const decodedKey = fixEncoding(key);
-        if ((decodedKey === 'Author' || decodedKey === '作者') && data?.value) {
-          return data.value;
-        }
-      }
-    }
+    const fromArchived = findMapValue(archived?.string_map_data, ['Author', '作者']);
+    if (fromArchived) return fromArchived;
 
     if (this.threadsPath) {
-      const match = this.threadsPath.match(/(?:instagram|threads)-(.+?)-\d{4}-\d{2}-\d{2}/);
+      const match = this.threadsPath.match(/(?:^|\/)(?:instagram|threads)-([^/]+?)-\d{4}-\d{2}-\d{2}/);
       if (match) return match[1];
     }
 

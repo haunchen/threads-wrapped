@@ -140,6 +140,42 @@ test('使用者名稱：資料夾名稱為 instagram- 前綴時從資料夾取',
   assert.equal(result.username, 'old.user');
 });
 
+test('使用者名稱：資料夾外層多包一層資料夾時仍取出帳號', () => {
+  const parser = new Parser();
+  parser.findThreadsPath([
+    { name: 'threads_and_replies.json', webkitRelativePath: 'threads-backup/threads-some.user-2026-11-29-AbCdEf12/threads/threads_and_replies.json' }
+  ]);
+
+  const result = parser.extractData(baseRaw());
+
+  assert.equal(result.username, 'some.user');
+});
+
+test('使用者名稱：三個來源都取不到時為空字串', () => {
+  const result = new Parser().extractData(baseRaw());
+
+  assert.equal(result.username, '');
+});
+
+test('使用者名稱：個人資料檔的 Username 為空字串時改取 archived 的 Author', () => {
+  const raw = baseRaw({
+    'personal_information.json': {
+      text_post_app_text_post_app_profile: [
+        { string_map_data: { Username: { value: '' } } }
+      ]
+    },
+    'archived_threads.json': {
+      text_post_app_text_app_archived_posts: [
+        { string_map_data: { Author: { value: 'from_archived' } } }
+      ]
+    }
+  });
+
+  const result = new Parser().extractData(raw);
+
+  assert.equal(result.username, 'from_archived');
+});
+
 test('個人資料檔：解析結果不含 Email 與電話', () => {
   const raw = baseRaw({
     'personal_information.json': {
@@ -157,8 +193,8 @@ test('個人資料檔：解析結果不含 Email 與電話', () => {
 
   const serialized = JSON.stringify(new Parser().extractData(raw));
 
-  assert.equal(serialized.includes('secret@example.com'), false);
-  assert.equal(serialized.includes('+886900000000'), false);
+  assert.doesNotMatch(serialized, /secret@example\.com/);
+  assert.doesNotMatch(serialized, /\+886900000000/);
 });
 
 test('2026 資料夾結構：根目錄 threads/ 可被辨識', () => {

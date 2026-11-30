@@ -10,7 +10,7 @@ export default class Page08Keywords extends StoryPage {
     const el = super.render();
     const keywords = this.stats.topKeywords.length > 0
       ? this.stats.topKeywords
-      : ['Threads', '2025', '精彩'];
+      : ['Threads', String(this.stats.year), '精彩'];
     el.classList.add('page-keywords');
     el.innerHTML = `
       <p class="label">這些詞佔據你的腦海</p>

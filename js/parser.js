@@ -1,6 +1,6 @@
 /**
  * parser.js - JSON 資料解析器
- * 處理 Instagram 匯出的 Threads 資料
+ * 處理 Meta 匯出的 Threads 資料（新舊兩種結構）
  */
 
 // 修復 Instagram JSON 的編碼問題（Latin1 編碼的 UTF-8）
@@ -70,7 +70,7 @@ export class Parser {
   async parseFiles(files) {
     // 先找到 threads 路徑
     if (!this.findThreadsPath(files)) {
-      throw new Error('找不到 Threads 資料。請確認上傳的是 Instagram 匯出資料夾。');
+      throw new Error('找不到 Threads 資料，請確認上傳的是 Meta 匯出的 Threads 資料 ZIP');
     }
 
     // 建立檔案名稱到 File 物件的映射
@@ -89,7 +89,8 @@ export class Parser {
     ];
 
     const optionalFiles = [
-      'archived_threads.json'
+      'archived_threads.json',
+      'personal_information.json'
     ];
 
     // 讀取所有檔案
@@ -168,13 +169,15 @@ export class Parser {
       for (const post of postsData.text_post_app_text_posts) {
         if (post.media && post.media.length > 0) {
           const media = post.media[0];
+          const isReply = media.text_app_post?.is_reply;
           result.posts.push({
             timestamp: media.creation_timestamp,
             date: timestampToDate(media.creation_timestamp),
             hour: timestampToHour(media.creation_timestamp),
             weekday: timestampToWeekday(media.creation_timestamp),
             text: fixEncoding(media.title || ''),
-            source: media.cross_post_source?.source_app || 'Threads'
+            source: media.cross_post_source?.source_app || 'Threads',
+            isReply: typeof isReply === 'boolean' ? isReply : null
           });
         }
       }
@@ -216,31 +219,41 @@ export class Parser {
       }));
     }
 
-    // 解析用戶名稱
-    // 嘗試方法 1: 從 archived_threads.json 的「作者」欄位提取
-    const archivedData = rawData['archived_threads.json'];
-    if (archivedData?.text_post_app_text_app_archived_posts?.length > 0) {
-      const firstPost = archivedData.text_post_app_text_app_archived_posts[0];
-      if (firstPost.string_map_data) {
-        for (const [key, data] of Object.entries(firstPost.string_map_data)) {
-          const decodedKey = fixEncoding(key);
-          if (decodedKey === '作者' && data?.value) {
-            result.username = data.value;
-            break;
-          }
+    result.username = this.extractUsername(rawData);
+
+    return result;
+  }
+
+  /**
+   * 依序從個人資料檔、archived 作者欄位、資料夾名稱取得使用者名稱
+   * 個人資料檔只讀 Username，不讀 Email、電話等其他欄位
+   */
+  extractUsername(rawData) {
+    const profile = rawData['personal_information.json']?.text_post_app_text_post_app_profile?.[0];
+    if (profile?.string_map_data) {
+      for (const [key, data] of Object.entries(profile.string_map_data)) {
+        const decodedKey = fixEncoding(key);
+        if ((decodedKey === 'Username' || decodedKey === '用戶名稱') && data?.value) {
+          return data.value;
         }
       }
     }
 
-    // 嘗試方法 2: 從資料夾名稱提取
-    if (!result.username && this.threadsPath) {
-      const match = this.threadsPath.match(/instagram-(.+?)-\d{4}-\d{2}-\d{2}/);
-      if (match) {
-        result.username = match[1];
+    const archived = rawData['archived_threads.json']?.text_post_app_text_app_archived_posts?.[0];
+    if (archived?.string_map_data) {
+      for (const [key, data] of Object.entries(archived.string_map_data)) {
+        const decodedKey = fixEncoding(key);
+        if ((decodedKey === 'Author' || decodedKey === '作者') && data?.value) {
+          return data.value;
+        }
       }
     }
 
+    if (this.threadsPath) {
+      const match = this.threadsPath.match(/(?:instagram|threads)-(.+?)-\d{4}-\d{2}-\d{2}/);
+      if (match) return match[1];
+    }
 
-    return result;
+    return '';
   }
 }

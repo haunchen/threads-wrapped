@@ -11,7 +11,7 @@ const REQUIRED_FILES = [
   'following.json'
 ];
 
-const OPTIONAL_FILES = ['archived_threads.json'];
+const OPTIONAL_FILES = ['archived_threads.json', 'personal_information.json'];
 
 export class ZipHandler {
   constructor(progressCallback) {
@@ -52,7 +52,7 @@ export class ZipHandler {
       // 找到 threads 資料夾路徑
       const threadsPath = this.findThreadsPath(entries);
       if (!threadsPath) {
-        throw new Error('ZIP 中找不到 Threads 資料。請確認上傳的是 Instagram 匯出的 ZIP 檔案。');
+        throw new Error('找不到 Threads 資料，請確認上傳的是 Meta 匯出的 Threads 資料 ZIP');
       }
 
       // 建立需要解壓的檔案對應
@@ -116,7 +116,7 @@ export class ZipHandler {
    */
   findThreadsPath(entries) {
     for (const entry of entries) {
-      // 標準 Instagram 匯出格式
+      // 舊匯出格式：your_instagram_activity/threads/
       if (entry.filename.includes('your_instagram_activity/threads/')) {
         const idx = entry.filename.indexOf('your_instagram_activity/threads/');
         return entry.filename.substring(0, idx + 'your_instagram_activity/threads/'.length);

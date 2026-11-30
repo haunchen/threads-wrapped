@@ -27,7 +27,7 @@
 
 ## 使用方式
 
-1. 從 Instagram 設定下載 Threads 資料 (JSON 格式)
+1. 前往 Meta 帳號管理中心（可以從 Instagram 進入）→「匯出你的資訊」，只勾選 Threads，格式選 JSON、日期範圍選「所有時間」
 2. 上傳 ZIP 檔案或資料夾到網站
 3. 查看年度回顧統計與故事流
 

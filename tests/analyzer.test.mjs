@@ -196,3 +196,57 @@ test('postYear：取貼文本地日期的年份', () => {
 test('postYear：日期無法解析時為 NaN', () => {
   assert.equal(postYear(makePost('2025-12-31', { date: 'NaN-NaN-NaN' })), NaN);
 });
+
+function likesFrom(counts) {
+  return Object.entries(counts).flatMap(([username, n]) =>
+    Array.from({ length: n }, () => ({ username, timestamp: toTimestamp('2026-06-01T10:00:00') }))
+  );
+}
+
+test('Top 互動對象：已知帳號時排除自己，第 4 名遞補', () => {
+  const data = makeData({
+    username: 'me',
+    posts: [makePost('2026-05-01')],
+    likes: likesFrom({ me: 9, a: 5, b: 4, c: 3 })
+  });
+
+  const stats = new Analyzer(data, 2026).analyze();
+
+  assert.deepEqual(stats.topInteractions.map(i => i.username), ['@a', '@b', '@c']);
+});
+
+test('Top 互動對象：比對自己的帳號不分大小寫、忽略開頭的 @', () => {
+  const data = makeData({
+    username: '@Me',
+    posts: [makePost('2026-05-01')],
+    likes: likesFrom({ me: 9, a: 5 })
+  });
+
+  const stats = new Analyzer(data, 2026).analyze();
+
+  assert.deepEqual(stats.topInteractions.map(i => i.username), ['@a']);
+});
+
+test('Top 互動對象：帳號未知時不排除任何人', () => {
+  const data = makeData({
+    username: '',
+    posts: [makePost('2026-05-01')],
+    likes: likesFrom({ me: 9, a: 5 })
+  });
+
+  const stats = new Analyzer(data, 2026).analyze();
+
+  assert.deepEqual(stats.topInteractions.map(i => i.username), ['@me', '@a']);
+});
+
+test('按讚數：按讚自己的貼文仍計入總數', () => {
+  const data = makeData({
+    username: 'me',
+    posts: [makePost('2026-05-01')],
+    likes: likesFrom({ me: 2, a: 1 })
+  });
+
+  const stats = new Analyzer(data, 2026).analyze();
+
+  assert.equal(stats.totalLikes, 3);
+});

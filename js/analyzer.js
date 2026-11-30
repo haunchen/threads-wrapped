@@ -8,6 +8,11 @@ function localYear(timestamp) {
   return new Date(timestamp * 1000).getFullYear();
 }
 
+// 帳號比對用：去掉開頭的 @、不分大小寫
+function normalizeHandle(handle) {
+  return String(handle || '').replace(/^@/, '').toLowerCase();
+}
+
 /**
  * 貼文屬於哪一年（取本地日期字串的年份；日期無法解析時為 NaN）
  */
@@ -244,8 +249,10 @@ export class Analyzer {
    * 取得按讚最多的用戶（Top 互動對象）
    */
   getTopInteractions() {
+    const self = normalizeHandle(this.username);
     const counts = {};
     for (const like of this.likes) {
+      if (self && normalizeHandle(like.username) === self) continue;
       counts[like.username] = (counts[like.username] || 0) + 1;
     }
 

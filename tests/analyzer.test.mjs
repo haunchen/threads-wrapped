@@ -157,6 +157,19 @@ test('原創與回覆：缺回覆標示時兩者皆為 null', () => {
   );
 });
 
+test('原創與回覆：同年份回覆標示有 true 也有 null 時兩者皆為 null', () => {
+  const data = makeData({
+    posts: [makePost('2026-01-01', { isReply: true }), makePost('2026-01-02', { isReply: null })]
+  });
+
+  const stats = new Analyzer(data, 2026).analyze();
+
+  assert.deepEqual(
+    { originalPosts: stats.originalPosts, replyPosts: stats.replyPosts },
+    { originalPosts: null, replyPosts: null }
+  );
+});
+
 test('年度統計帶有年份', () => {
   const data = makeData({ posts: [makePost('2026-05-01')] });
 

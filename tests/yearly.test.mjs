@@ -235,6 +235,22 @@ test('儲存：存的是 JSON null 時清掉該 key', () => {
   assert.equal(storage.getItem(STORAGE_KEY), null);
 });
 
+test('儲存：selectedYear 對不到 byYear 時回傳 null', () => {
+  const wrapped = { years: [2026], defaultYear: 2026, selectedYear: 2025, byYear: { 2026: { year: 2026 } } };
+  const storage = makeStorage({ [STORAGE_KEY]: JSON.stringify(wrapped) });
+
+  assert.equal(loadWrapped(storage), null);
+});
+
+test('儲存：selectedYear 對不到 byYear 時清掉該 key', () => {
+  const wrapped = { years: [2026], defaultYear: 2026, selectedYear: 2025, byYear: { 2026: { year: 2026 } } };
+  const storage = makeStorage({ [STORAGE_KEY]: JSON.stringify(wrapped) });
+
+  loadWrapped(storage);
+
+  assert.equal(storage.getItem(STORAGE_KEY), null);
+});
+
 test('儲存：clearWrapped 之後讀不到資料', () => {
   const storage = makeStorage();
   const wrapped = { years: [2026], defaultYear: 2026, selectedYear: 2026, byYear: { 2026: { year: 2026 } } };

@@ -84,7 +84,9 @@ export function loadWrapped(storage) {
     && typeof wrapped === 'object'
     && Array.isArray(wrapped.years)
     && wrapped.byYear !== null
-    && typeof wrapped.byYear === 'object';
+    && typeof wrapped.byYear === 'object'
+    && wrapped.byYear[wrapped.selectedYear] !== null
+    && typeof wrapped.byYear[wrapped.selectedYear] === 'object';
   if (!isValid) {
     storage.removeItem(STORAGE_KEY);
     return null;

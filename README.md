@@ -42,12 +42,11 @@
 
 ### 步驟一：下載你的 Threads 資料
 
-1. 開啟 Instagram App
-2. 前往「設定和動態」→「帳號管理中心」→「你的資訊和權限」→「下載你的資訊」
-3. 選擇「部分資訊」
-4. 只勾選「Threads」
-5. 選擇格式為「JSON」、日期範圍「所有時間」
-6. 提交申請，等待 Instagram 寄送下載連結（通常幾分鐘到幾小時）
+1. 前往 Meta 帳號管理中心（可以從 Instagram App 進入：「設定和動態」→「帳號管理中心」）
+2. 「你的資訊和權限」→「匯出你的資訊」
+3. 只勾選「Threads」
+4. 格式選「JSON」、日期範圍選「所有時間」（工具會自動依年份分開統計）
+5. 提交申請，等待通知後下載壓縮檔（通常幾分鐘到幾小時）
 
 ### 步驟二：上傳資料
 
@@ -83,7 +82,8 @@ threads-wrapped/
 ├── js/
 │   ├── upload.js       # 上傳邏輯
 │   ├── parser.js       # JSON 解析器
-│   ├── analyzer.js     # 統計分析引擎
+│   ├── analyzer.js     # 統計分析引擎（單一年份）
+│   ├── yearly.js       # 年度統計：年份清單、預設年份、熱力圖版面、儲存
 │   ├── renderer.js     # 結果渲染
 │   ├── result.js       # 結果頁互動
 │   ├── zip-handler.js  # ZIP 處理
@@ -155,6 +155,9 @@ npx live-server
 
 # 開啟瀏覽器
 open http://localhost:8000
+
+# 執行單元測試（Node 22 以上）
+TZ=Asia/Taipei node --test tests/*.test.mjs
 ```
 
 ## 授權

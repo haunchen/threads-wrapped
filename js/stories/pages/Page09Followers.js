@@ -12,7 +12,6 @@ export default class Page09Followers extends StoryPage {
     el.innerHTML = `
       <p class="label">你的圈子變大了</p>
       <div class="growth-display">
-        <span class="plus">+</span>
         <span class="followers-number" data-target="${this.stats.followersCount}">0</span>
         <span class="unit">追蹤者</span>
       </div>

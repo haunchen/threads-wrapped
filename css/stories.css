@@ -745,13 +745,6 @@ body:has(#story-container.active) .site-footer {
   animation: fadeUp 0.6s ease forwards;
 }
 
-.page-followers .plus {
-  font-size: 48px;
-  font-weight: 800;
-  color: #4cd964;
-  margin-right: 8px;
-}
-
 .page-followers .followers-number {
   font-size: 80px;
   font-weight: 800;

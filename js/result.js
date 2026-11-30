@@ -122,6 +122,15 @@ class ResultApp {
   }
 
   /**
+   * 把帳號名稱寫進所有年份的統計
+   */
+  setUsernameForAllYears(name) {
+    for (const year of this.wrapped.years) {
+      this.wrapped.byYear[year].username = name;
+    }
+  }
+
+  /**
    * 下載圖片
    */
   async downloadImage() {
@@ -132,9 +141,7 @@ class ResultApp {
       const userInput = prompt('請輸入你的 Threads 帳號名稱：\n\n（僅用於圖片右下角註記，所有資料皆在本機處理，不會上傳至任何伺服器）');
       if (userInput && userInput.trim()) {
         const username = userInput.trim();
-        for (const year of this.wrapped.years) {
-          this.wrapped.byYear[year].username = username;
-        }
+        this.setUsernameForAllYears(username);
         // 更新頁面上的用戶名稱
         const usernameEl = document.getElementById('username');
         if (usernameEl) {
@@ -143,9 +150,7 @@ class ResultApp {
         saveWrapped(localStorage, this.wrapped);
       } else {
         // 取消輸入時所有年份都用 user，切換年份後再下載不會重複詢問
-        for (const year of this.wrapped.years) {
-          this.wrapped.byYear[year].username = 'user';
-        }
+        this.setUsernameForAllYears('user');
       }
     }
 

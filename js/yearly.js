@@ -3,7 +3,7 @@
  * 列出年份、決定預設年份、計算熱力圖版面、組出各年份的年度統計，以及 localStorage 讀寫
  */
 
-import { Analyzer } from './analyzer.js';
+import { Analyzer, postYear } from './analyzer.js';
 
 export const STORAGE_KEY = 'threadsWrapped';
 export const LEGACY_STORAGE_KEY = 'threadsStats';
@@ -14,7 +14,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
  * 列出有貼文的年份（本地時間），由小到大
  */
 export function listYears(posts) {
-  const years = new Set(posts.map(post => Number(post.date.slice(0, 4))));
+  const years = new Set(posts.map(postYear).filter(Number.isInteger));
   return [...years].sort((a, b) => a - b);
 }
 
@@ -65,12 +65,31 @@ export function saveWrapped(storage, wrapped) {
 }
 
 /**
- * 讀取年度統計；舊版工具留下的資料一律清除並視為沒有資料
+ * 讀取年度統計；舊版工具留下的資料一律清除並視為沒有資料。
+ * 存的內容無法解析、或形狀不是年度統計時，清掉該 key 並視為沒有資料
  */
 export function loadWrapped(storage) {
   storage.removeItem(LEGACY_STORAGE_KEY);
   const json = storage.getItem(STORAGE_KEY);
-  return json ? JSON.parse(json) : null;
+  if (!json) return null;
+
+  let wrapped;
+  try {
+    wrapped = JSON.parse(json);
+  } catch {
+    wrapped = null;
+  }
+
+  const isValid = wrapped !== null
+    && typeof wrapped === 'object'
+    && Array.isArray(wrapped.years)
+    && wrapped.byYear !== null
+    && typeof wrapped.byYear === 'object';
+  if (!isValid) {
+    storage.removeItem(STORAGE_KEY);
+    return null;
+  }
+  return wrapped;
 }
 
 export function clearWrapped(storage) {

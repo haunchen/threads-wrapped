@@ -8,6 +8,13 @@ function localYear(timestamp) {
   return new Date(timestamp * 1000).getFullYear();
 }
 
+/**
+ * 貼文屬於哪一年（取本地日期字串的年份；日期無法解析時為 NaN）
+ */
+export function postYear(post) {
+  return Number(post.date.slice(0, 4));
+}
+
 export class Analyzer {
   /**
    * @param {object} data - Parser.extractData() 的結果
@@ -15,7 +22,7 @@ export class Analyzer {
    */
   constructor(data, year) {
     this.year = year;
-    this.posts = (data.posts || []).filter(post => Number(post.date.slice(0, 4)) === year);
+    this.posts = (data.posts || []).filter(post => postYear(post) === year);
     this.likes = (data.likes || []).filter(like => localYear(like.timestamp) === year);
     this.followers = data.followers || [];
     this.following = data.following || [];

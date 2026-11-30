@@ -36,8 +36,7 @@ function makeStorage(initial = {}) {
   return {
     getItem: key => (items.has(key) ? items.get(key) : null),
     setItem: (key, value) => items.set(key, String(value)),
-    removeItem: key => items.delete(key),
-    has: key => items.has(key)
+    removeItem: key => items.delete(key)
   };
 }
 
@@ -45,6 +44,12 @@ test('listYears：列出有貼文的年份，由小到大且不重複', () => {
   const posts = [makePost('2026-01-01'), makePost('2025-07-01'), makePost('2026-03-01')];
 
   assert.deepEqual(listYears(posts), [2025, 2026]);
+});
+
+test('listYears：忽略日期無法解析的貼文', () => {
+  const posts = [makePost('2026-01-01'), makePost('2026-01-02', { date: 'NaN-NaN-NaN' })];
+
+  assert.deepEqual(listYears(posts), [2026]);
 });
 
 test('預設年份：11 月時取最新年份', () => {
@@ -61,6 +66,10 @@ test('預設年份：2 月且最新年份是今年、還有更早年份時退回
 
 test('預設年份：1 月但只有今年的資料時取今年', () => {
   assert.equal(pickDefaultYear([2026], new Date(2026, 0, 10)), 2026);
+});
+
+test('預設年份：1 月但最新年份不是今年時不退回', () => {
+  assert.equal(pickDefaultYear([2024, 2025], new Date(2026, 0, 10)), 2025);
 });
 
 test('預設年份：3 月時取最新年份', () => {
@@ -82,6 +91,18 @@ test('熱力圖：2028 的起始週日為 2027-12-26', () => {
 
 test('熱力圖：2026 需要 53 週', () => {
   assert.equal(heatmapLayout(2026).weeks, 53);
+});
+
+test('熱力圖：2026 的 yearStart 為 1/1、yearEnd 為 12/31', () => {
+  const { yearStart, yearEnd } = heatmapLayout(2026);
+
+  assert.deepEqual(
+    [
+      [yearStart.getFullYear(), yearStart.getMonth() + 1, yearStart.getDate()],
+      [yearEnd.getFullYear(), yearEnd.getMonth() + 1, yearEnd.getDate()]
+    ],
+    [[2026, 1, 1], [2026, 12, 31]]
+  );
 });
 
 test('熱力圖：2026 的起始週日為 2025-12-28', () => {
@@ -122,6 +143,15 @@ test('buildWrapped：沒有任何貼文時拋出「這份資料裡沒有貼文�
   );
 });
 
+test('buildWrapped：只有日期無法解析的貼文時拋出「這份資料裡沒有貼文」', () => {
+  const data = makeData([makePost('2026-01-01', { date: 'NaN-NaN-NaN' })]);
+
+  assert.throws(
+    () => buildWrapped(data, new Date(2026, 10, 30)),
+    { message: '這份資料裡沒有貼文' }
+  );
+});
+
 test('buildWrapped：結果不含貼文原文', () => {
   const data = makeData([makePost('2026-03-01', { text: '這是一段不該被保存的獨特原文句子' })]);
 
@@ -150,7 +180,51 @@ test('儲存：讀取時清除舊版資料', () => {
 
   loadWrapped(storage);
 
-  assert.equal(storage.has(LEGACY_STORAGE_KEY), false);
+  assert.equal(storage.getItem(LEGACY_STORAGE_KEY), null);
+});
+
+test('儲存：新舊 key 並存時讀得到新資料', () => {
+  const wrapped = { years: [2026], defaultYear: 2026, selectedYear: 2026, byYear: { 2026: { year: 2026 } } };
+  const storage = makeStorage({
+    [LEGACY_STORAGE_KEY]: '{"totalPosts":10}',
+    [STORAGE_KEY]: JSON.stringify(wrapped)
+  });
+
+  assert.deepEqual(loadWrapped(storage), wrapped);
+});
+
+test('儲存：存的不是合法 JSON 時回傳 null', () => {
+  const storage = makeStorage({ [STORAGE_KEY]: '{壞掉的內容' });
+
+  assert.equal(loadWrapped(storage), null);
+});
+
+test('儲存：存的不是合法 JSON 時清掉該 key', () => {
+  const storage = makeStorage({ [STORAGE_KEY]: '{壞掉的內容' });
+
+  loadWrapped(storage);
+
+  assert.equal(storage.getItem(STORAGE_KEY), null);
+});
+
+test('儲存：形狀不符（沒有 byYear）時回傳 null', () => {
+  const storage = makeStorage({ [STORAGE_KEY]: '{"years":[2026]}' });
+
+  assert.equal(loadWrapped(storage), null);
+});
+
+test('儲存：形狀不符時清掉該 key', () => {
+  const storage = makeStorage({ [STORAGE_KEY]: '{"years":[2026]}' });
+
+  loadWrapped(storage);
+
+  assert.equal(storage.getItem(STORAGE_KEY), null);
+});
+
+test('儲存：存的是 JSON null 時回傳 null', () => {
+  const storage = makeStorage({ [STORAGE_KEY]: 'null' });
+
+  assert.equal(loadWrapped(storage), null);
 });
 
 test('儲存：clearWrapped 之後讀不到資料', () => {

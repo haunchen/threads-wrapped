@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Analyzer } from '../js/analyzer.js';
+import { Analyzer, postYear } from '../js/analyzer.js';
 
 function toTimestamp(localDateTime) {
   return Math.floor(new Date(localDateTime).getTime() / 1000);
@@ -173,4 +173,12 @@ test('AI 工具：2026 新增的工具會被計數', () => {
   const stats = new Analyzer(data, 2026).analyze();
 
   assert.deepEqual(stats.topAITools, [{ name: 'Kimi', count: 1 }]);
+});
+
+test('postYear：取貼文本地日期的年份', () => {
+  assert.equal(postYear(makePost('2025-12-31')), 2025);
+});
+
+test('postYear：日期無法解析時為 NaN', () => {
+  assert.equal(Number.isNaN(postYear(makePost('2025-12-31', { date: 'NaN-NaN-NaN' }))), true);
 });

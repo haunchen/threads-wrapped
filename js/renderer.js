@@ -4,6 +4,7 @@
  */
 
 import { heatmapLayout } from './yearly.js';
+import { escapeHTML } from './xss-utils.js';
 
 export class Renderer {
   constructor(stats) {
@@ -221,7 +222,7 @@ export class Renderer {
         div.innerHTML = `
           <div class="list-rank">${i + 1}</div>
           <div class="list-content">
-            <div class="list-name">${item.username}</div>
+            <div class="list-name">${escapeHTML(item.username)}</div>
           </div>
         `;
         interactionsContainer.appendChild(div);
@@ -243,7 +244,7 @@ export class Renderer {
         div.innerHTML = `
           <div class="list-rank">${i + 1}</div>
           <div class="list-content">
-            <div class="list-name">${keyword}</div>
+            <div class="list-name">${escapeHTML(keyword)}</div>
           </div>
         `;
         keywordsContainer.appendChild(div);
@@ -265,7 +266,7 @@ export class Renderer {
         div.innerHTML = `
           <div class="list-rank">${i + 1}</div>
           <div class="list-content">
-            <div class="list-name">${tool.name}</div>
+            <div class="list-name">${escapeHTML(tool.name)}</div>
           </div>
         `;
         aiToolsContainer.appendChild(div);

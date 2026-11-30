@@ -13,7 +13,7 @@ export default class Page13Ending extends StoryPage {
       <div class="ending-content">
         <div class="threads-logo-ending">
           <img src="images/threads-logo-white.svg" alt="Threads">
-          <span>@${this.stats.username}</span>
+          <span>@${this.escapeHTML(this.stats.username)}</span>
         </div>
         <h1 class="ending-title">這就是你的 ${this.stats.year}</h1>
         <div class="summary-grid">

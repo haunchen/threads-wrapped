@@ -53,6 +53,7 @@ test('年份篩選：按讚數只算指定年份的按讚', () => {
   assert.equal(stats.totalLikes, 2);
 });
 
+// 以下兩個跨年測試的預期值依賴測試指令的 TZ=Asia/Taipei
 test('本地時間跨年：本地日期為 2026-01-01 的貼文算在 2026', () => {
   // UTC 2025-12-31 16:30 = 台北 2026-01-01 00:30
   const data = makeData({

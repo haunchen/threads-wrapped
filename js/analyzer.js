@@ -25,6 +25,9 @@ export class Analyzer {
     this.posts = (data.posts || []).filter(post => postYear(post) === year);
     this.likes = (data.likes || []).filter(like => localYear(like.timestamp) === year);
     this.followers = data.followers || [];
+    this.followersThisYear = this.followers.filter(
+      follower => follower.timestamp && localYear(follower.timestamp) === year
+    );
     this.following = data.following || [];
     this.username = data.username || '';
   }
@@ -89,28 +92,22 @@ export class Analyzer {
    * 取得漲粉高峰月份
    */
   getPeakFollowerMonth() {
-    const monthCounts = {};
+    // 用 Map 保留插入順序，同票時維持先出現的月份勝出
+    const monthCounts = new Map();
 
-    for (const follower of this.followers) {
-      if (!follower.timestamp || localYear(follower.timestamp) !== this.year) continue;
-      const date = new Date(follower.timestamp * 1000);
-      const key = `${date.getFullYear()}-${date.getMonth() + 1}`;
-      monthCounts[key] = (monthCounts[key] || 0) + 1;
+    for (const follower of this.followersThisYear) {
+      const month = new Date(follower.timestamp * 1000).getMonth() + 1;
+      monthCounts.set(month, (monthCounts.get(month) || 0) + 1);
     }
 
     let peakMonth = '-';
     let peakGain = 0;
 
-    for (const [month, count] of Object.entries(monthCounts)) {
+    for (const [month, count] of monthCounts) {
       if (count > peakGain) {
         peakGain = count;
-        peakMonth = month;
+        peakMonth = `${month} 月`;
       }
-    }
-
-    if (peakMonth !== '-') {
-      const [year, month] = peakMonth.split('-');
-      peakMonth = `${month} 月`;
     }
 
     return { peakFollowerMonth: peakMonth, peakFollowerGain: peakGain };
@@ -131,9 +128,7 @@ export class Analyzer {
    * 今年新粉絲：開始追蹤時間落在統計年份、目前仍在追蹤的人數
    */
   getNewFollowersThisYear() {
-    return this.followers.filter(
-      follower => follower.timestamp && localYear(follower.timestamp) === this.year
-    ).length;
+    return this.followersThisYear.length;
   }
 
   /**
@@ -393,8 +388,6 @@ export class Analyzer {
 
     for (const post of this.posts) {
       if (!post.text) continue;
-
-      const textLower = post.text.toLowerCase();
 
       for (const tool of aiToolPatterns) {
         for (const pattern of tool.patterns) {

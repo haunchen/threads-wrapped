@@ -8,27 +8,37 @@ import { heatmapLayout } from './yearly.js';
 export class Renderer {
   constructor(stats) {
     this.stats = stats;
+    // 動畫計時器：update() 換年份時要能一次清掉，避免舊年份的計時器晚寫入
+    this.intervals = new Set();
+    this.timeouts = new Set();
   }
 
   /**
    * 渲染所有結果
    */
   async render() {
-    // 填入基本數據
+    // 一次性的 tooltip 初始化與事件綁定
+    this.renderContent();
+    this.initHeatmapTooltip();
+    this.bindHeatmapTooltipEvents();
+    this.initWeeklyTooltip();
+    this.bindWeeklyTooltipEvents();
+
+    // 執行動畫
+    await this.animateAll();
+  }
+
+  /**
+   * 依目前的 stats 渲染所有資料區塊（render 與 update 共用）
+   */
+  renderContent() {
     this.renderUsername();
     this.renderYear();
     this.renderTopStats();
     this.renderWeeklyChart();
     this.renderHeatmap();
-    this.initHeatmapTooltip();
-    this.bindHeatmapTooltipEvents();
-    this.initWeeklyTooltip();
-    this.bindWeeklyTooltipEvents();
     this.renderLists();
     this.renderBottomStats();
-
-    // 執行動畫
-    await this.animateAll();
   }
 
   /**
@@ -55,17 +65,20 @@ export class Renderer {
    * 換成另一份年度統計並重新渲染（年份切換用）
    */
   update(stats) {
+    this.clearAnimations();
     this.stats = stats;
-    this.renderUsername();
-    this.renderYear();
-    this.renderTopStats();
-    this.renderWeeklyChart();
-    this.renderHeatmap();
-    this.renderLists();
-    this.renderBottomStats();
-    this.animateNumbers();
-    this.animateWeeklyBars();
-    this.animateHeatmap();
+    this.renderContent();
+    this.animateContent();
+  }
+
+  /**
+   * 清掉所有進行中的動畫計時器
+   */
+  clearAnimations() {
+    this.intervals.forEach((id) => clearInterval(id));
+    this.intervals.clear();
+    this.timeouts.forEach((id) => clearTimeout(id));
+    this.timeouts.clear();
   }
 
   /**
@@ -293,15 +306,19 @@ export class Renderer {
     // 原創與回覆拆分（舊格式沒有回覆標示時留空，CSS 會隱藏）
     const breakdown = document.getElementById('posts-breakdown');
     if (breakdown) {
-      breakdown.textContent = this.stats.originalPosts === null
-        ? ''
-        : `原創 ${this.stats.originalPosts.toLocaleString()} · 回覆 ${this.stats.replyPosts.toLocaleString()}`;
+      const { originalPosts, replyPosts } = this.stats;
+      breakdown.textContent = typeof originalPosts === 'number' && typeof replyPosts === 'number'
+        ? `原創 ${originalPosts.toLocaleString()} · 回覆 ${replyPosts.toLocaleString()}`
+        : '';
     }
 
-    // 今年新粉絲
+    // 今年新粉絲（不是數字時留空，CSS 會隱藏）
     const newFollowers = document.getElementById('new-followers');
     if (newFollowers) {
-      newFollowers.textContent = `今年新粉絲 +${this.stats.newFollowersThisYear.toLocaleString()}`;
+      const added = this.stats.newFollowersThisYear;
+      newFollowers.textContent = typeof added === 'number'
+        ? `今年新粉絲 +${added.toLocaleString()}`
+        : '';
     }
   }
 
@@ -312,13 +329,18 @@ export class Renderer {
     // 1. 區塊淡入動畫
     await this.animateItems();
 
-    // 2. 數字跳動動畫
+    // 2. 數字、長條圖、熱力圖動畫
+    this.animateContent();
+  }
+
+  /**
+   * 數字跳動、每週長條圖、熱力圖動畫（render 與 update 共用）
+   */
+  animateContent() {
+    // 淡入期間若已經 update()，render() 的後續動畫會晚到，先清掉避免兩組計時器並存
+    this.clearAnimations();
     this.animateNumbers();
-
-    // 3. 每週長條圖動畫
     this.animateWeeklyBars();
-
-    // 4. 熱力圖動畫
     this.animateHeatmap();
   }
 
@@ -356,9 +378,11 @@ export class Renderer {
 
         if (step >= steps) {
           clearInterval(timer);
+          this.intervals.delete(timer);
           el.textContent = target.toLocaleString();
         }
       }, duration / steps);
+      this.intervals.add(timer);
     });
   }
 
@@ -368,9 +392,11 @@ export class Renderer {
   animateWeeklyBars() {
     const bars = document.querySelectorAll('.weekly-bar');
     bars.forEach((bar, i) => {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        this.timeouts.delete(timer);
         bar.classList.add('animate');
       }, i * 100);
+      this.timeouts.add(timer);
     });
   }
 
@@ -380,9 +406,11 @@ export class Renderer {
   animateHeatmap() {
     const cells = document.querySelectorAll('.heatmap-cell:not(.empty)');
     cells.forEach((cell, i) => {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        this.timeouts.delete(timer);
         cell.classList.add('animate');
       }, i * 2);
+      this.timeouts.add(timer);
     });
   }
 

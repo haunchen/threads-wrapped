@@ -4,7 +4,7 @@
  */
 
 import { Parser } from './parser.js';
-import { Analyzer } from './analyzer.js';
+import { buildWrapped, saveWrapped } from './yearly.js';
 import { ZipHandler } from './zip-handler.js';
 import { modal } from './modal.js';
 
@@ -184,25 +184,14 @@ class UploadApp {
       this.updateProgress(85, '正在解析 Threads 資料...');
       const data = await this.parser.parseFiles(files);
 
-      // 分析資料
+      // 依年份分析
       this.updateProgress(90, '正在分析統計資料...');
-      const analyzer = new Analyzer(data);
-      const stats = analyzer.analyze();
-
-      // 準備故事流數據
-      this.updateProgress(95, '正在準備故事流...');
-      const peakData = analyzer.getPeakFollowerMonth();
-
-      // 擴充 stats 物件
-      stats.firstPostDate = analyzer.getFirstPostDate();
-      stats.mostActiveDayCount = analyzer.getMostActiveDayCount();
-      stats.peakFollowerMonth = peakData.peakFollowerMonth;
-      stats.peakFollowerGain = peakData.peakFollowerGain;
+      const wrapped = buildWrapped(data, new Date());
 
       this.updateProgress(100, '完成！');
 
-      // 儲存資料到 localStorage
-      localStorage.setItem('threadsStats', JSON.stringify(stats));
+      // 儲存年度統計到 localStorage
+      saveWrapped(localStorage, wrapped);
 
       // 延遲後跳轉到故事頁面
       await this.delay(500);
@@ -227,25 +216,14 @@ class UploadApp {
       this.updateProgress(20, '正在解析 Threads 資料...');
       const data = await this.parser.parseFiles(files);
 
-      // 分析資料
+      // 依年份分析
       this.updateProgress(50, '正在分析統計資料...');
-      const analyzer = new Analyzer(data);
-      const stats = analyzer.analyze();
-
-      // 準備故事流數據
-      this.updateProgress(80, '正在準備故事流...');
-      const peakData = analyzer.getPeakFollowerMonth();
-
-      // 擴充 stats 物件
-      stats.firstPostDate = analyzer.getFirstPostDate();
-      stats.mostActiveDayCount = analyzer.getMostActiveDayCount();
-      stats.peakFollowerMonth = peakData.peakFollowerMonth;
-      stats.peakFollowerGain = peakData.peakFollowerGain;
+      const wrapped = buildWrapped(data, new Date());
 
       this.updateProgress(100, '完成！');
 
-      // 儲存資料到 localStorage
-      localStorage.setItem('threadsStats', JSON.stringify(stats));
+      // 儲存年度統計到 localStorage
+      saveWrapped(localStorage, wrapped);
 
       // 延遲後跳轉到故事頁面
       await this.delay(500);

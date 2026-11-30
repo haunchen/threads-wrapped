@@ -3,6 +3,8 @@
  * 使用 zip.js 函式庫，支援大檔案和手機環境
  */
 
+import { THREADS_NOT_FOUND_MESSAGE } from './parser.js';
+
 // 需要解壓的檔案清單
 const REQUIRED_FILES = [
   'threads_and_replies.json',
@@ -52,7 +54,7 @@ export class ZipHandler {
       // 找到 threads 資料夾路徑
       const threadsPath = this.findThreadsPath(entries);
       if (!threadsPath) {
-        throw new Error('找不到 Threads 資料，請確認上傳的是 Meta 匯出的 Threads 資料 ZIP');
+        throw new Error(THREADS_NOT_FOUND_MESSAGE);
       }
 
       // 建立需要解壓的檔案對應

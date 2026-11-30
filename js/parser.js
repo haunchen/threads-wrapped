@@ -3,6 +3,8 @@
  * 處理 Meta 匯出的 Threads 資料（新舊兩種結構）
  */
 
+export const THREADS_NOT_FOUND_MESSAGE = '找不到 Threads 資料，請確認上傳的是 Meta 匯出的 Threads 資料 ZIP';
+
 // 修復 Instagram JSON 的編碼問題（Latin1 編碼的 UTF-8）
 function fixEncoding(str) {
   if (!str) return '';
@@ -81,7 +83,7 @@ export class Parser {
   async parseFiles(files) {
     // 先找到 threads 路徑
     if (!this.findThreadsPath(files)) {
-      throw new Error('找不到 Threads 資料，請確認上傳的是 Meta 匯出的 Threads 資料 ZIP');
+      throw new Error(THREADS_NOT_FOUND_MESSAGE);
     }
 
     // 建立檔案名稱到 File 物件的映射

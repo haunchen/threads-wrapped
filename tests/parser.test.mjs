@@ -151,6 +151,17 @@ test('使用者名稱：資料夾外層多包一層資料夾時仍取出帳號',
   assert.equal(result.username, 'some.user');
 });
 
+test('使用者名稱：2026 根目錄 threads/ 沒有帳號資料夾名稱、個人資料檔與 Author 時為空字串', () => {
+  const parser = new Parser();
+  parser.findThreadsPath([
+    { name: 'threads_and_replies.json', webkitRelativePath: 'threads/threads_and_replies.json' }
+  ]);
+
+  const result = parser.extractData(baseRaw());
+
+  assert.equal(result.username, '');
+});
+
 test('使用者名稱：三個來源都取不到時為空字串', () => {
   const result = new Parser().extractData(baseRaw());
 

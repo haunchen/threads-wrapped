@@ -229,7 +229,7 @@ export class Renderer {
 
       // 如果沒有資料，顯示預設
       if (this.stats.topInteractions.length === 0) {
-        interactionsContainer.innerHTML = '<div class="list-item"><div class="list-name" style="color:#666">尚無資料</div></div>';
+        interactionsContainer.innerHTML = '<div class="list-item"><div class="list-name list-empty">尚無資料</div></div>';
       }
     }
 
@@ -251,7 +251,7 @@ export class Renderer {
 
       // 如果沒有資料，顯示預設
       if (this.stats.topKeywords.length === 0) {
-        keywordsContainer.innerHTML = '<div class="list-item"><div class="list-name" style="color:#666">尚無資料</div></div>';
+        keywordsContainer.innerHTML = '<div class="list-item"><div class="list-name list-empty">尚無資料</div></div>';
       }
     }
 
@@ -273,7 +273,7 @@ export class Renderer {
 
       // 如果沒有資料，顯示預設
       if (this.stats.topAITools.length === 0) {
-        aiToolsContainer.innerHTML = '<div class="list-item"><div class="list-name" style="color:#666">尚無資料</div></div>';
+        aiToolsContainer.innerHTML = '<div class="list-item"><div class="list-name list-empty">尚無資料</div></div>';
       }
     }
   }

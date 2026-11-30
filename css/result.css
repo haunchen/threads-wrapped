@@ -331,6 +331,10 @@
   font-weight: 600;
 }
 
+.list-name.list-empty {
+  color: #666;
+}
+
 /* Bottom Stats */
 .bottom-stats {
   display: grid;

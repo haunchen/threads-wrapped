@@ -1,6 +1,6 @@
 /**
  * Page13Ending.js - 結尾頁
- * "這就是你的 2025"
+ * "這就是你的 {年份}"
  */
 
 import { StoryPage } from '../StoryPage.js';
@@ -15,7 +15,7 @@ export default class Page13Ending extends StoryPage {
           <img src="images/threads-logo-white.svg" alt="Threads">
           <span>@${this.stats.username}</span>
         </div>
-        <h1 class="ending-title">這就是你的 2025</h1>
+        <h1 class="ending-title">這就是你的 ${this.stats.year}</h1>
         <div class="summary-grid">
           <div class="summary-item">
             <span class="value">${this.stats.totalPosts.toLocaleString()}</span>
@@ -30,8 +30,8 @@ export default class Page13Ending extends StoryPage {
             <span class="label">天連續</span>
           </div>
           <div class="summary-item">
-            <span class="value">+${this.stats.followersCount.toLocaleString()}</span>
-            <span class="label">追蹤者</span>
+            <span class="value">+${this.stats.newFollowersThisYear.toLocaleString()}</span>
+            <span class="label">今年新粉絲</span>
           </div>
         </div>
         <button class="view-summary-btn">查看統整圖</button>

@@ -1,22 +1,23 @@
 /**
  * 故事流啟動器
- * 從 localStorage 讀取統計資料並初始化故事引擎
+ * 從 localStorage 讀取選定年份的年度統計並初始化故事引擎
  */
 
 import { StoryEngine } from './stories/StoryEngine.js';
 import { modal } from './modal.js';
+import { loadWrapped } from './yearly.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const container = document.getElementById('story-container');
 
-  // 從 localStorage 讀取 stats
-  const statsJson = localStorage.getItem('threadsStats');
-  if (!statsJson) {
+  // 讀取年度統計，播放選定年份
+  const wrapped = loadWrapped(localStorage);
+  if (!wrapped) {
     modal.showNoData();
     return;
   }
 
-  const stats = JSON.parse(statsJson);
+  const stats = wrapped.byYear[wrapped.selectedYear];
   console.log('Stats loaded:', stats);
 
   try {

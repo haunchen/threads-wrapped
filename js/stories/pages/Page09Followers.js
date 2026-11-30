@@ -12,10 +12,10 @@ export default class Page09Followers extends StoryPage {
     el.innerHTML = `
       <p class="label">你的圈子變大了</p>
       <div class="growth-display">
-        <span class="plus">+</span>
         <span class="followers-number" data-target="${this.stats.followersCount}">0</span>
         <span class="unit">追蹤者</span>
       </div>
+      <p class="new-followers">今年新粉絲 +${this.stats.newFollowersThisYear.toLocaleString()}</p>
       <div class="crowd-animation">
         <div class="person-row"></div>
       </div>
@@ -67,6 +67,7 @@ export default class Page09Followers extends StoryPage {
     // 數字區塊顯示
     const growthDisplay = el.querySelector('.growth-display');
     growthDisplay.classList.add('visible');
+    el.querySelector('.new-followers').classList.add('visible');
 
     // 準備圓圈資料
     const row = el.querySelector('.person-row');

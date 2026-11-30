@@ -1,6 +1,6 @@
 /**
  * Page01Opening.js - 開場頁
- * "你的 2025 Threads 之旅"
+ * "你的 {年份} Threads 之旅"
  */
 
 import { StoryPage } from '../StoryPage.js';
@@ -20,7 +20,7 @@ export default class Page01Opening extends StoryPage {
           </div>
         </div>
         <div class="opening-text">
-          <p class="subtitle">你的 2025</p>
+          <p class="subtitle">你的 ${this.stats.year}</p>
           <h1 class="title">Threads 之旅</h1>
           <p class="username">@${this.stats.username}</p>
         </div>

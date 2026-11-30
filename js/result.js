@@ -5,11 +5,14 @@
 
 import { Renderer } from './renderer.js';
 import { modal } from './modal.js';
+import { loadWrapped, saveWrapped, clearWrapped } from './yearly.js';
 
 class ResultApp {
   constructor() {
+    this.wrapped = null;
     this.stats = null;
     this.renderer = null;
+    this.yearSwitcher = document.getElementById('year-switcher');
     this.wrappedContainer = document.getElementById('wrapped-container');
     this.downloadBtn = document.getElementById('download-btn');
     this.replayBtn = document.getElementById('replay-btn');
@@ -34,25 +37,62 @@ class ResultApp {
    * 初始化
    */
   async init() {
-    // 從 localStorage 讀取 stats
-    const statsJson = localStorage.getItem('threadsStats');
-    if (!statsJson) {
+    // 讀取年度統計
+    this.wrapped = loadWrapped(localStorage);
+    if (!this.wrapped) {
       modal.showNoData();
       return;
     }
 
-    this.stats = JSON.parse(statsJson);
+    this.stats = this.wrapped.byYear[this.wrapped.selectedYear];
     console.log('Stats loaded:', this.stats);
 
     // 渲染統計資料
     this.renderer = new Renderer(this.stats);
     await this.renderer.render();
+    this.renderYearSwitcher();
 
     // 初始化響應式縮放
     this.initResponsiveScale();
 
     // 初始化事件監聽
     this.initEventListeners();
+  }
+
+  /**
+   * 年份切換：只有兩個以上年份時顯示
+   */
+  renderYearSwitcher() {
+    if (!this.yearSwitcher || this.wrapped.years.length < 2) return;
+
+    this.yearSwitcher.innerHTML = '';
+    for (const year of this.wrapped.years) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = String(year);
+      btn.dataset.year = String(year);
+      btn.classList.toggle('active', year === this.wrapped.selectedYear);
+      btn.addEventListener('click', () => this.selectYear(year));
+      this.yearSwitcher.appendChild(btn);
+    }
+    this.yearSwitcher.hidden = false;
+  }
+
+  /**
+   * 切換選定年份並重新渲染
+   */
+  selectYear(year) {
+    if (year === this.wrapped.selectedYear) return;
+
+    this.wrapped.selectedYear = year;
+    saveWrapped(localStorage, this.wrapped);
+
+    this.stats = this.wrapped.byYear[year];
+    this.renderer.update(this.stats);
+
+    for (const btn of this.yearSwitcher.querySelectorAll('button')) {
+      btn.classList.toggle('active', Number(btn.dataset.year) === year);
+    }
   }
 
   /**
@@ -82,6 +122,15 @@ class ResultApp {
   }
 
   /**
+   * 把帳號名稱寫進所有年份的統計
+   */
+  setUsernameForAllYears(name) {
+    for (const year of this.wrapped.years) {
+      this.wrapped.byYear[year].username = name;
+    }
+  }
+
+  /**
    * 下載圖片
    */
   async downloadImage() {
@@ -91,16 +140,17 @@ class ResultApp {
     if (!this.stats?.username) {
       const userInput = prompt('請輸入你的 Threads 帳號名稱：\n\n（僅用於圖片右下角註記，所有資料皆在本機處理，不會上傳至任何伺服器）');
       if (userInput && userInput.trim()) {
-        this.stats.username = userInput.trim();
+        const username = userInput.trim();
+        this.setUsernameForAllYears(username);
         // 更新頁面上的用戶名稱
         const usernameEl = document.getElementById('username');
         if (usernameEl) {
-          usernameEl.textContent = `@${this.stats.username}`;
+          usernameEl.textContent = `@${username}`;
         }
-        // 更新 localStorage
-        localStorage.setItem('threadsStats', JSON.stringify(this.stats));
+        saveWrapped(localStorage, this.wrapped);
       } else {
-        this.stats.username = 'user';
+        // 取消輸入時所有年份都用 user，切換年份後再下載不會重複詢問
+        this.setUsernameForAllYears('user');
       }
     }
 
@@ -144,7 +194,7 @@ class ResultApp {
       document.body.removeChild(offscreenContainer);
 
       const link = document.createElement('a');
-      link.download = `threads-wrapped-2025-${this.stats.username}.png`;
+      link.download = `threads-wrapped-${this.stats.year}-${this.stats.username}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     } catch (error) {
@@ -168,8 +218,8 @@ class ResultApp {
    * 重新開始
    */
   restart() {
-    // 清除 localStorage
-    localStorage.removeItem('threadsStats');
+    // 清除年度統計
+    clearWrapped(localStorage);
     // 返回首頁
     window.location.href = 'index.html';
   }

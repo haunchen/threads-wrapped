@@ -3,10 +3,20 @@
  * 從解析後的資料計算各種統計數據
  */
 
+// 取得 timestamp 在本地時間的年份
+function localYear(timestamp) {
+  return new Date(timestamp * 1000).getFullYear();
+}
+
 export class Analyzer {
-  constructor(data) {
-    this.posts = data.posts || [];
-    this.likes = data.likes || [];
+  /**
+   * @param {object} data - Parser.extractData() 的結果
+   * @param {number} year - 要統計的年份（本地時間）
+   */
+  constructor(data, year) {
+    this.year = year;
+    this.posts = (data.posts || []).filter(post => Number(post.date.slice(0, 4)) === year);
+    this.likes = (data.likes || []).filter(like => localYear(like.timestamp) === year);
     this.followers = data.followers || [];
     this.following = data.following || [];
     this.username = data.username || '';
@@ -19,8 +29,11 @@ export class Analyzer {
     const peakData = this.getPeakFollowerMonth();
 
     return {
+      year: this.year,
       username: this.username,
       totalPosts: this.posts.length,
+      ...this.getPostBreakdown(),
+      newFollowersThisYear: this.getNewFollowersThisYear(),
       totalWords: this.calculateTotalWords(),
       totalLikes: this.likes.length,
       followersCount: this.followers.length,
@@ -72,7 +85,7 @@ export class Analyzer {
     const monthCounts = {};
 
     for (const follower of this.followers) {
-      if (!follower.timestamp) continue;
+      if (!follower.timestamp || localYear(follower.timestamp) !== this.year) continue;
       const date = new Date(follower.timestamp * 1000);
       const key = `${date.getFullYear()}-${date.getMonth() + 1}`;
       monthCounts[key] = (monthCounts[key] || 0) + 1;
@@ -94,6 +107,26 @@ export class Analyzer {
     }
 
     return { peakFollowerMonth: peakMonth, peakFollowerGain: peakGain };
+  }
+
+  /**
+   * 原創與回覆的拆分；任何一篇缺回覆標示時回傳 null
+   */
+  getPostBreakdown() {
+    if (this.posts.some(post => typeof post.isReply !== 'boolean')) {
+      return { originalPosts: null, replyPosts: null };
+    }
+    const replyPosts = this.posts.filter(post => post.isReply).length;
+    return { originalPosts: this.posts.length - replyPosts, replyPosts };
+  }
+
+  /**
+   * 今年新粉絲：開始追蹤時間落在統計年份、目前仍在追蹤的人數
+   */
+  getNewFollowersThisYear() {
+    return this.followers.filter(
+      follower => follower.timestamp && localYear(follower.timestamp) === this.year
+    ).length;
   }
 
   /**
@@ -342,7 +375,11 @@ export class Analyzer {
       { display: 'Codex', patterns: ['codex'] },
       { display: 'Cursor', patterns: ['cursor'] },
       { display: 'Qwen', patterns: ['qwen'] },
-      { display: 'Antigravity', patterns: ['antigravity', '反重力'] }
+      { display: 'Antigravity', patterns: ['antigravity', '反重力'] },
+      { display: 'NotebookLM', patterns: ['notebooklm'] },
+      { display: 'Kimi', patterns: ['kimi'] },
+      { display: 'Manus', patterns: ['manus'] },
+      { display: 'Nano Banana', patterns: ['nano banana'] }
     ];
 
     const toolCounts = {};

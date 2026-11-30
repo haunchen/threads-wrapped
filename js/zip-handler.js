@@ -143,8 +143,7 @@ export class ZipHandler {
       if (entry.directory) continue;
 
       for (const filename of allNeeded) {
-        if (entry.filename.endsWith(filename) &&
-          entry.filename.includes('threads/')) {
+        if (entry.filename === threadsPath + filename) {
           result.push({ entry, filename });
           break;
         }

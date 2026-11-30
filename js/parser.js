@@ -68,9 +68,8 @@ export class Parser {
       }
 
       // 檢查是否直接上傳 threads 資料夾
-      if (path.includes('threads/') && path.includes('threads_and_replies.json')) {
-        const idx = path.indexOf('threads/');
-        this.threadsPath = path.substring(0, idx + 'threads/'.length);
+      if (path.endsWith('threads/threads_and_replies.json')) {
+        this.threadsPath = path.slice(0, -'threads_and_replies.json'.length);
         return true;
       }
     }
@@ -134,15 +133,11 @@ export class Parser {
   }
 
   /**
-   * 在 fileMap 中尋找檔案
+   * 在 fileMap 中尋找檔案，只認 Threads 資料夾正下方的那一份
    */
   findFile(fileMap, filename) {
-    for (const [path] of fileMap) {
-      if (path.endsWith(filename) && path.includes('threads')) {
-        return path;
-      }
-    }
-    return null;
+    const path = this.threadsPath + filename;
+    return fileMap.has(path) ? path : null;
   }
 
   /**

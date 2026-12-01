@@ -216,6 +216,48 @@ test('2026 資料夾結構：根目錄 threads/ 可被辨識', () => {
   assert.equal(found, true);
 });
 
+function jsonFile(path, content) {
+  return {
+    name: path.split('/').pop(),
+    webkitRelativePath: path,
+    text: async () => JSON.stringify(content)
+  };
+}
+
+// node 沒有 FileReader，讀檔改用測試檔物件的 text()
+function testParser() {
+  const parser = new Parser();
+  parser.readJsonFile = async file => JSON.parse(await file.text());
+  return parser;
+}
+
+function exportFiles(threadsPath, extra = []) {
+  return [
+    ...Object.entries(baseRaw()).map(([name, content]) => jsonFile(threadsPath + name, content)),
+    ...extra
+  ];
+}
+
+test('資料夾上傳：另有同名檔時只取 Threads 資料夾裡的那一份', async () => {
+  const root = 'threads-me-2026-11-29-abc/';
+  const files = [
+    jsonFile(`${root}other_threads_stuff/followers.json`, {
+      text_post_app_text_post_app_followers: [{ string_list_data: [{ value: 'wrong', timestamp: 1 }] }]
+    }),
+    ...exportFiles(`${root}threads/`)
+  ];
+
+  const data = await testParser().parseFiles(files);
+
+  assert.equal(data.followers.length, 0);
+});
+
+test('資料夾上傳：外層資料夾改名為 threads 時仍找得到檔案', async () => {
+  const data = await testParser().parseFiles(exportFiles('threads/threads/'));
+
+  assert.deepEqual(data.posts, []);
+});
+
 test('找不到 Threads 資料：錯誤訊息不綁 Instagram', async () => {
   const files = [{ name: 'other.json', webkitRelativePath: 'random/other.json' }];
 

@@ -38,14 +38,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   } catch (error) {
     console.error('Story flow error:', error);
-    container.innerHTML = `
-      <div style="color: red; padding: 40px; text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-        <h2>載入故事流時發生錯誤</h2>
-        <p>${error.message}</p>
-        <button onclick="location.href='index.html'" style="margin-top: 20px; padding: 10px 20px; cursor: pointer; background: #fff; color: #000; border: none; border-radius: 8px;">
-          返回首頁
-        </button>
-      </div>
-    `;
+    // 用 DOM API 組畫面：CSP 不允許 inline style 與 onclick，錯誤訊息以純文字放入
+    const wrapper = document.createElement('div');
+    wrapper.className = 'story-error';
+    const card = document.createElement('div');
+    card.className = 'story-error__card';
+    const title = document.createElement('h2');
+    title.textContent = '載入故事流時發生錯誤';
+    const message = document.createElement('p');
+    message.textContent = error.message;
+    const home = document.createElement('a');
+    home.className = 'story-error__button';
+    home.href = 'index.html';
+    home.textContent = '返回首頁';
+    card.append(title, message, home);
+    wrapper.append(card);
+    container.replaceChildren(wrapper);
   }
 });

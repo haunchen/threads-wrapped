@@ -73,6 +73,21 @@ export class Renderer {
   }
 
   /**
+   * 複製一份供截圖用的畫面：數字直接填最終值（畫面上可能還在跳動），原畫面不受影響
+   * 長條圖、熱力圖、區塊淡入的中途狀態由 .screenshot-mode 樣式蓋掉
+   */
+  createSnapshot(container) {
+    const clone = container.cloneNode(true);
+    clone.style.transform = 'none';
+    clone.classList.add('screenshot-mode');
+    clone.querySelectorAll('[data-target]').forEach((el) => {
+      const target = parseInt(el.dataset.target);
+      if (!isNaN(target)) el.textContent = target.toLocaleString();
+    });
+    return clone;
+  }
+
+  /**
    * 清掉所有進行中的動畫計時器
    */
   clearAnimations() {

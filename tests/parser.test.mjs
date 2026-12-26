@@ -266,3 +266,15 @@ test('找不到 Threads 資料：錯誤訊息不綁 Instagram', async () => {
     { message: '找不到 Threads 資料，請確認上傳的是 Meta 匯出的 Threads 資料 ZIP' }
   );
 });
+
+test('資料夾上傳：__MACOSX 裡的同名檔不當成 Threads 資料夾', () => {
+  const parser = new Parser();
+  const paths = [
+    '__MACOSX/wrap/threads/threads_and_replies.json',
+    'wrap/threads/threads_and_replies.json'
+  ];
+
+  parser.findThreadsPath(paths.map(webkitRelativePath => ({ webkitRelativePath })));
+
+  assert.equal(parser.threadsPath, 'wrap/threads/');
+});

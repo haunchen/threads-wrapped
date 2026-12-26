@@ -47,6 +47,27 @@ function findMapValue(stringMapData, keys) {
   return null;
 }
 
+/**
+ * 從路徑清單找出 Threads 資料夾路徑（ZIP 與資料夾上傳共用），找不到回傳 null
+ * 舊格式看 your_instagram_activity/threads/；2026 格式以 threads_and_replies.json
+ * 所在的 threads 資料夾為準（外層可以再包資料夾）。macOS 壓縮附加的 __MACOSX/ 不算
+ */
+export function findThreadsFolder(paths) {
+  const legacy = 'your_instagram_activity/threads/';
+  for (const path of paths) {
+    if (/(^|\/)__MACOSX\//.test(path)) continue;
+
+    const idx = path.indexOf(legacy);
+    if (idx !== -1) {
+      return path.substring(0, idx + legacy.length);
+    }
+    if (path.endsWith('threads/threads_and_replies.json')) {
+      return path.slice(0, -'threads_and_replies.json'.length);
+    }
+  }
+  return null;
+}
+
 export class Parser {
   constructor() {
     this.files = new Map();
@@ -57,23 +78,12 @@ export class Parser {
    * 從檔案列表中找到 threads 資料夾路徑
    */
   findThreadsPath(files) {
-    for (const file of files) {
-      const path = file.webkitRelativePath || file.name;
-
-      // 檢查是否為 threads 子資料夾中的檔案
-      if (path.includes('your_instagram_activity/threads/')) {
-        const idx = path.indexOf('your_instagram_activity/threads/');
-        this.threadsPath = path.substring(0, idx + 'your_instagram_activity/threads/'.length);
-        return true;
-      }
-
-      // 檢查是否直接上傳 threads 資料夾
-      if (path.endsWith('threads/threads_and_replies.json')) {
-        this.threadsPath = path.slice(0, -'threads_and_replies.json'.length);
-        return true;
-      }
-    }
-    return false;
+    const folder = findThreadsFolder(
+      Array.from(files, file => file.webkitRelativePath || file.name)
+    );
+    if (folder === null) return false;
+    this.threadsPath = folder;
+    return true;
   }
 
   /**

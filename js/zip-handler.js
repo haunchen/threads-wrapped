@@ -3,7 +3,7 @@
  * 使用 zip.js 函式庫，支援大檔案和手機環境
  */
 
-import { THREADS_NOT_FOUND_MESSAGE } from './parser.js';
+import { THREADS_NOT_FOUND_MESSAGE, findThreadsFolder } from './parser.js';
 
 // 需要解壓的檔案清單
 const REQUIRED_FILES = [
@@ -117,19 +117,7 @@ export class ZipHandler {
    * 從 ZIP entries 中找到 threads 資料夾路徑
    */
   findThreadsPath(entries) {
-    for (const entry of entries) {
-      // 舊匯出格式：your_instagram_activity/threads/
-      if (entry.filename.includes('your_instagram_activity/threads/')) {
-        const idx = entry.filename.indexOf('your_instagram_activity/threads/');
-        return entry.filename.substring(0, idx + 'your_instagram_activity/threads/'.length);
-      }
-      // 直接包含 threads 資料夾
-      if (entry.filename.match(/^[^/]*threads\//i) && entry.filename.includes('threads_and_replies.json')) {
-        const match = entry.filename.match(/^([^/]*threads\/)/i);
-        if (match) return match[1];
-      }
-    }
-    return null;
+    return findThreadsFolder(entries.map(entry => entry.filename));
   }
 
   /**

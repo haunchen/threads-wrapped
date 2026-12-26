@@ -41,3 +41,34 @@ test('ZIP：2026 格式根目錄 threads/ 的檔案都找得到', () => {
 
   assert.equal(found.length, NEEDED.length);
 });
+
+test('ZIP：多包一層資料夾的 2026 格式找得到，且不認 __MACOSX 與 ._ 檔', () => {
+  const wrapper = 'threads-fakeuser-2026-01-01';
+  const list = entries([
+    `__MACOSX/${wrapper}/threads/threads_and_replies.json`,
+    `${wrapper}/threads/._threads_and_replies.json`,
+    ...NEEDED.map(name => `${wrapper}/threads/${name}`)
+  ]);
+  const handler = new ZipHandler();
+
+  const threadsPath = handler.findThreadsPath(list);
+
+  assert.equal(threadsPath, `${wrapper}/threads/`);
+  assert.equal(handler.findRequiredFiles(list, threadsPath).length, NEEDED.length);
+});
+
+test('ZIP：只有 __MACOSX 裡有 Threads 路徑時視為找不到', () => {
+  const list = entries([
+    '__MACOSX/wrap/threads/._threads_and_replies.json',
+    '__MACOSX/wrap/threads/threads_and_replies.json',
+    '__MACOSX/wrap/your_instagram_activity/threads/._followers.json'
+  ]);
+
+  assert.equal(new ZipHandler().findThreadsPath(list), null);
+});
+
+test('ZIP：檔名只是結尾相同時不當成 Threads 資料夾', () => {
+  const list = entries(['wrap/threads/old_threads_and_replies.json']);
+
+  assert.equal(new ZipHandler().findThreadsPath(list), null);
+});

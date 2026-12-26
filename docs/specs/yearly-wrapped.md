@@ -2,7 +2,7 @@
 domain: yearly-wrapped
 status: active
 created: 2026-11-30
-last_modified: 2026-11-30
+last_modified: 2026-12-26
 ---
 
 # Yearly Wrapped
@@ -13,7 +13,7 @@ last_modified: 2026-11-30
 
 ### R1: 兩種匯出格式都能解析
 - **Level**: MUST
-- **Description**: 2025 格式（`your_instagram_activity/threads/`）和 2026 格式（根目錄 `threads/`）的匯出，不管是用 zip 還是資料夾上傳，都能成功解析並產生回顧。
+- **Description**: 2025 格式（`your_instagram_activity/threads/`）和 2026 格式（根目錄 `threads/`）的匯出，不管是用 zip 還是資料夾上傳，都能成功解析並產生回顧。重新壓縮時外層多包資料夾也能解析；2026 格式以 `threads_and_replies.json` 所在的 `threads/` 為準，macOS 的 `__MACOSX/` 內容不算。
 
 ### R2: 使用者名稱的辨識
 - **Level**: SHOULD

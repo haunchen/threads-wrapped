@@ -175,9 +175,7 @@ class ResultApp {
       document.body.appendChild(offscreenContainer);
 
       // 克隆元素
-      const clone = this.wrappedContainer.cloneNode(true);
-      clone.style.transform = 'none';
-      clone.classList.add('screenshot-mode');
+      const clone = this.renderer.createSnapshot(this.wrappedContainer);
       offscreenContainer.appendChild(clone);
 
       await new Promise(r => setTimeout(r, 100));
